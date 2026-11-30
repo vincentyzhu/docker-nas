@@ -36,6 +36,7 @@
 | 应用 | Drawnix | 白板与图形绘制 | 80 |
 | 应用 | Homebox | 家庭物品与质保管理 | 7745 |
 | 应用 | [Mirobody](apps/mirobody/README.md) | 健康数据管理与分析 | 18060 |
+| 应用 | [OpenReader](apps/openreader/README.md) | TXT 与电子书网页阅读 | 8080 |
 | 应用 | SiYuan | 知识库与笔记 | 6806 |
 | 应用 | [Yuvomi](apps/yuvomi/README.md) | 家庭日程、任务与协作 | 3000 |
 | 文件 | BentoPDF | 浏览器端 PDF 工具 | 8080 |
