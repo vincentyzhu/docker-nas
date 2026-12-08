@@ -4,21 +4,21 @@
 #
 # 部署前准备: 无需额外配置
 # 启动:      docker compose up -d
-# 访问:      http://host:80
+# 访问:      http://host:8080
 # ============================================================
 
 name: it-tools
 
 services:
   it-tools:
-    image: corentinth/it-tools:latest
+    image: sharevb/it-tools:2026.11.22
     container_name: it-tools
     network_mode: bridge
     restart: unless-stopped
     init: true
 
     ports:
-      - "80:80"
+      - "8080:8080"
 
     security_opt:
       - no-new-privileges:true
