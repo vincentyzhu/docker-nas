@@ -19,7 +19,7 @@ name: frps
 services:
   frps:
     # Docker Hub 仓库没有 latest 标签，客户端和服务端保持相同版本。
-    image: fatedier/frps:v0.71.0
+    image: fatedier/frps:v0.72.0
     container_name: frps
     network_mode: host
     restart: unless-stopped

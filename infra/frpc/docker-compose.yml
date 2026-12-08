@@ -16,7 +16,7 @@ name: frpc
 services:
   frpc:
     # Docker Hub 仓库没有 latest 标签，客户端和服务端保持相同版本。
-    image: fatedier/frpc:v0.71.0
+    image: fatedier/frpc:v0.72.0
     container_name: frpc
     restart: unless-stopped
     init: true

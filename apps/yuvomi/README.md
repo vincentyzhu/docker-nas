@@ -1,6 +1,6 @@
 # Yuvomi
 
-Yuvomi 家庭日程、任务与协作模板，使用固定镜像 `ghcr.io/ulsklyc/yuvomi:2.96.0`。
+Yuvomi 家庭日程、任务与协作模板，使用镜像 `ghcr.io/ulsklyc/yuvomi:latest`。
 
 ## 部署
 

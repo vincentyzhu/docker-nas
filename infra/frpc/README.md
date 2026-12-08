@@ -1,6 +1,6 @@
 # FRPC
 
-NAS 上的 FRP 客户端模板，使用 Docker Hub 的 `fatedier/frpc:v0.71.0` 镜像和 host 网络直接访问宿主机已发布的服务端口。
+NAS 上的 FRP 客户端模板，使用 Docker Hub 的 `fatedier/frpc:v0.72.0` 镜像和 host 网络直接访问宿主机已发布的服务端口。
 
 部署步骤：
 

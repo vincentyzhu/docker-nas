@@ -5,7 +5,7 @@ name: yuvomi
 
 services:
   yuvomi:
-    image: ghcr.io/ulsklyc/yuvomi:2.96.0
+    image: ghcr.io/ulsklyc/yuvomi:latest
     restart: unless-stopped
     init: true
     stop_grace_period: 30s

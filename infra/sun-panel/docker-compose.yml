@@ -12,7 +12,7 @@ name: sun-panel
 
 services:
   sun-panel:
-    image: hslr/sun-panel:1.8.1
+    image: hslr/sun-panel:latest-v2
     container_name: sun-panel
     network_mode: bridge
     restart: unless-stopped

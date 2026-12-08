@@ -22,7 +22,7 @@ x-upload-mount: &upload-mount
 
 x-mirobody-app: &mirobody-app
   <<: *service-defaults
-  image: thetahealth4mirobody/mirobody:1.6.2
+  image: thetahealth4mirobody/mirobody:latest
   network_mode: bridge
   restart: unless-stopped
   stop_grace_period: 30s
@@ -91,7 +91,7 @@ services:
 
   mirobody_init:
     <<: *service-defaults
-    image: thetahealth4mirobody/mirobody:1.6.2
+    image: thetahealth4mirobody/mirobody:latest
     # 只修正上传目录的所有权和权限，成功退出后 Web 和 worker 才会启动。
     user: "0:0"
     restart: "no"
