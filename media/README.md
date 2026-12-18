@@ -8,3 +8,4 @@
 | qbittorrent | BT/PT 下载客户端 |
 | tinymediamanager | 媒体库管理 |
 | music-tag-web | 中文音乐库刮削与播放工具 |
+| [trackferry](trackferry/README.md) | NAS 本地曲库、小爱音箱语音点歌与投放 |

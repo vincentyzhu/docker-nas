@@ -56,6 +56,7 @@
 | 媒体 | Music Tag Web | 音乐标签整理 | 8002 |
 | 媒体 | qBittorrent | BT 下载管理 | 8080、6881 |
 | 媒体 | [TinyMediaManager](media/tinymediamanager/README.md) | 影视元数据管理、访问密码、4 核/4 GB 限额 | 4000 |
+| 媒体 | [TrackFerry](media/trackferry/README.md) | NAS 本地音乐与小爱音箱语音点歌 | 18561、18562（电视端） |
 | 安全 | Nexterm | SSH、VNC、RDP 与 SFTP 管理 | 6989 |
 | 安全 | Vaultwarden | Bitwarden 兼容密码管理 | 80 |
 | 工具 | IT Tools | 常用开发与运维工具 | 80 |

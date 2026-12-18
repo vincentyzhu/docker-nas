@@ -1,0 +1,64 @@
+# TrackFerry · NAS 本地曲库和小爱音箱
+# 部署前将音乐挂载的 source 改成 NAS 上已有曲库的绝对路径。
+# 启动后从 `docker compose logs trackferry` 读取初始化码。
+# 管理网页与音箱取歌使用 NAS 局域网地址的 TCP 18561。
+name: trackferry
+
+services:
+  trackferry:
+    image: madrays/trackferry:latest
+    container_name: trackferry
+    restart: unless-stopped
+
+    # host 网络直接使用 NAS 的监听端口。
+    network_mode: host
+
+    environment:
+      TZ: Asia/Shanghai
+
+      # 网页管理和音箱取歌共用此端口。
+      TRACKFERRY_LISTEN: ":18561"
+      # 不用电视端时可设为 "off"。
+      TRACKFERRY_TV_LISTEN: ":18562"
+
+      # "*" 允许在网页里逐台将已关联音箱设为接管模式。
+      TRACKFERRY_TAKEOVER: "*"
+      TRACKFERRY_CAST: "on"
+      TRACKFERRY_UPDATE_CHECK: "on"
+
+      # 按 NAS 上的可用 UID/GID 调整，确保能读取音乐目录并写入缓存。
+      PUID: "1000"
+      PGID: "1000"
+
+    volumes:
+      # 保存数据库、设置和登录凭据。
+      - ./data:/data
+      - ./cache:/cache
+
+      # 把 source 改成实际音乐目录。路径填错时，Compose 会报错。
+      - type: bind
+        source: /path/to/music
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: false
+
+    # 根文件系统只读。启动时整理数据目录权限，然后切换到普通用户。
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+
+    # 停止时留出时间恢复音箱音量。
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
