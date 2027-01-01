@@ -29,7 +29,7 @@
 
 | 项目 | GitHub 容器镜像 | 发布标签 |
 |---|---|---|
-| [行旅记](apps/travel-journal/DEPLOY.md) | `ghcr.io/vincentyzhu/travel-journal:1.4.0` | `travel-journal-v1.4.0` |
+| [行旅记](apps/travel-journal/DEPLOY.md) | `ghcr.io/vincentyzhu/travel-journal:1.4.1` | `travel-journal-v1.4.1` |
 | [企业微信中继](infra/wecom-relay/README.md) | `ghcr.io/vincentyzhu/wecom-relay:1.0.0` | `wecom-relay-v1.0.0` |
 
 ## 服务索引

@@ -1,12 +1,65 @@
 const {fixture,login,secret}=require('./test-fixture.cjs');
-const {chromium}=require('playwright');
+const {chromium,devices}=require('playwright');
 const assert=require('node:assert/strict');
+async function checkAmap(browser,origin,device,ios){
+ const p=await browser.newPage({...devices[device],defaultBrowserType:'chromium'});
+ try{
+  await p.goto(origin);
+  await p.waitForSelector('#loginForm');
+  const show=index=>p.evaluate(i=>{
+   const t={city:'杭州',days:[['起点\n湖畔 A+B & C\n西湖','','']],points:{
+    '0:0:0':{lng:'120.11',lat:'30.21'},'0:0:1':{lng:'120.15',lat:'30.23'}
+   }};
+   return navDialog(t,stopList(t)[i],'amap');
+  },index);
+  const links=p.locator('.maps a'),toggle=p.locator('[data-act=toggleMapWeb]');
+  const url=async i=>new URL(await links.nth(i).getAttribute('href'));
+  const scheme=ios?'iosamap:':'androidamap:';
+  await show(2);
+  const search=await url(0);
+  assert.equal(search.protocol,scheme);
+  assert.equal(search.host,'poi');
+  assert.equal(search.searchParams.get(ios?'name':'keywords'),'杭州 西湖');
+  assert.equal(await links.first().getAttribute('target'),null);
+  await toggle.click();
+  assert.equal((await url(0)).origin,'https://uri.amap.com');
+  assert.equal((await url(0)).searchParams.get('callnative'),'0');
+  await show(1);
+  assert.equal((await url(0)).href.split('?')[0],scheme+'//viewMap');
+  assert.equal(await links.count(),7);
+  for(let i=1;i<=6;i++){
+   const route=await url(i),params=route.searchParams;
+   assert.equal(route.href.split('?')[0],ios?'iosamap://path':'amapuri://route/plan/');
+   assert.equal(params.get('t'),String(2-(i-1)%3));
+   assert.equal(params.get('dname'),'湖畔 A+B & C');
+   assert.equal(params.get('dlon'),'120.15');
+   assert.equal(params.get('dlat'),'30.23');
+   assert.equal(params.get('slon'),i>3?'120.11':null);
+   assert.equal(params.get('slat'),i>3?'30.21':null);
+   assert.equal(params.get('dev'),'0');
+  }
+  await toggle.click();
+  const web=await url(6);
+  assert.equal(web.pathname,'/navigation');
+  assert.equal(web.searchParams.get('from'),'120.11,30.21,起点');
+  assert.equal(web.searchParams.get('mode'),'car');
+  assert.equal(web.searchParams.get('callnative'),'0');
+  await toggle.click();
+  assert.equal((await url(0)).protocol,scheme);
+  await p.locator('[data-act=provider][data-id=baidu]').click();
+  assert.equal((await url(0)).host,'api.map.baidu.com');
+  assert.equal(await toggle.count(),0);
+  console.log('PASS Amap links and web fallback:',device);
+ }finally{await p.close()}
+}
 (async()=>{
  const fixtureData=await fixture();
  const {origin,temporary,password,stop}=fixtureData;
  const browser=await chromium.launch({channel:'msedge',headless:true});
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
+ await checkAmap(browser,origin,'iPhone 13',true);
+ await checkAmap(browser,origin,'Pixel 5',false);
  p.setDefaultTimeout(5000);
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  p.on('dialog',d=>d.accept());

@@ -4,7 +4,7 @@ name: xinglvji
 services:
   journal:
     # 固定正式版本，升级前备份数据卷。
-    image: ghcr.io/vincentyzhu/travel-journal:1.4.0
+    image: ghcr.io/vincentyzhu/travel-journal:1.4.1
     restart: unless-stopped
     init: true
     # 仅供同机反向代理访问，不对外暴露应用端口

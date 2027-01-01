@@ -64,14 +64,34 @@ function preferencesPanel(){
  ${button('offlineOpen','查看离线副本','BookOpen') }${button('offlineClear','清除本机离线副本','Trash2','danger')}
  <p>手机浏览器的分享或菜单中可选择“添加到主屏幕”。</p></div>`);
 }
-function mapURL(t,p,provider,mode='',previous){
+function amapPlatform(){
+ const ua=navigator.userAgent;
+ if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))return 'ios';
+ return /Android/i.test(ua)?'android':'';
+}
+function amapAppURL(t,p,platform,mode,previous){
+ const ios=platform==='ios',scheme=ios?'iosamap://':'androidamap://';
+ const link=(path,params)=>path+'?'+new URLSearchParams({sourceApplication:'xinglvji',dev:0,...params}).toString().replace(/\+/g,'%20');
+ const name=cleanPlace(p.name);
+ if(!p.lng||!p.lat){
+  const city=p.city||t.city,term=p.address||name;
+  const query=city&&!term.includes(city)?city+' '+term:term;
+  return link(scheme+'poi',ios?{name:query}:{keywords:query});
+ }
+ if(!mode)return link(scheme+'viewMap',{poiname:name,lat:p.lat,lon:p.lng});
+ const start=previous?{slat:previous.lat,slon:previous.lng,sname:cleanPlace(previous.name)}:{};
+ return link(ios?'iosamap://path':'amapuri://route/plan/',{
+  ...start,dlat:p.lat,dlon:p.lng,dname:name,t:({car:0,bus:1,walk:2})[mode],m:0
+ });
+}
+function mapURL(t,p,provider,mode='',previous,callnative=1){
  const city=p.city||t.city,name=p.address||cleanPlace(p.name),coords=p.lng&&p.lat;
  const encode=part=>encodeURIComponent(part);
  const start=previous?.lng?previous.lng+','+previous.lat+','+cleanPlace(previous.name):'';
  if(provider==='amap'){
-  if(coords&&mode)return 'https://uri.amap.com/navigation?'+new URLSearchParams({to:p.lng+','+p.lat+','+cleanPlace(p.name),...(start?{from:start}:{}),mode,src:'xinglvji',callnative:1});
-  if(coords)return 'https://uri.amap.com/marker?position='+p.lng+','+p.lat+'&name='+encode(cleanPlace(p.name))+'&src=xinglvji&callnative=1';
-  return 'https://uri.amap.com/search?'+new URLSearchParams({keyword:name,city,view:'map',src:'xinglvji',callnative:1});
+  if(coords&&mode)return 'https://uri.amap.com/navigation?'+new URLSearchParams({to:p.lng+','+p.lat+','+cleanPlace(p.name),...(start?{from:start}:{}),mode,src:'xinglvji',callnative});
+  if(coords)return 'https://uri.amap.com/marker?position='+p.lng+','+p.lat+'&name='+encode(cleanPlace(p.name))+'&src=xinglvji&callnative='+callnative;
+  return 'https://uri.amap.com/search?'+new URLSearchParams({keyword:name,city,view:'map',src:'xinglvji',callnative});
  }
  const bd=q=>q.lng?'latlng:'+q.lat+','+q.lng+'|name:'+cleanPlace(q.name):(q.city||city)+(q.address||cleanPlace(q.name));
  const args={region:city,output:'html',src:'webapp.xinglvji.travel'};
@@ -79,18 +99,24 @@ function mapURL(t,p,provider,mode='',previous){
  if(coords)return 'https://api.map.baidu.com/marker?'+new URLSearchParams({...args,location:p.lat+','+p.lng,title:cleanPlace(p.name),content:name,coord_type:'gcj02'});
  return 'https://api.map.baidu.com/place/search?'+new URLSearchParams({...args,query:name});
 }
-async function navDialog(t,p,provider=preferences.map||'amap'){
+async function navDialog(t,p,provider=preferences.map||'amap',webOnly=false){
  const list=stopList(t,p.d).filter(mapReady),prev=list[list.findIndex(x=>x.key===p.key)-1],precise=!!p.lng;
  const url=mapURL(t,p,provider);
- const link=(href,name,symbol)=>`<a href="${esc(href)}" target="_blank" rel="noreferrer noopener">${ico(symbol)}${name}${ico('ArrowUpRight',16)}</a>`;
- const routes=prior=>['walk','bus','car'].map((m,i)=>link(mapURL(t,p,provider,m,prior),['步行','公交','驾车'][i],['Footprints','Bus','Car'][i])).join('');
+ const platform=provider==='amap'&&amapPlatform(),useApp=platform&&!webOnly;
+ const link=(name,symbol,mode,prior)=>{
+  const href=useApp?amapAppURL(t,p,platform,mode,prior):mapURL(t,p,provider,mode,prior,webOnly?0:1);
+  return `<a href="${esc(href)}" ${useApp?'':'target="_blank"'} rel="noreferrer noopener">${ico(symbol)}${name}${ico('ArrowUpRight',16)}</a>`;
+ };
+ const routes=prior=>['walk','bus','car'].map((m,i)=>link(['步行','公交','驾车'][i],['Footprints','Bus','Car'][i],m,prior)).join('');
  dialog('地图导航',`<div class="usersBody maps"><h3>${esc(cleanPlace(p.name))}</h3><p>${esc(p.city||t.city)}　${esc(p.address||'')} ${precise?' · 已设坐标':' · 请在地图中确认具体位置'}</p>
  <div class="modes">${['amap','baidu'].map((v,i)=>button('provider',i?'百度地图':'高德地图',null,provider===v?'on':'',v)).join('')}</div>
- ${link(url,precise?'查看位置':'搜索地点','MapPin')}
+ ${link(precise?'查看位置':'搜索地点','MapPin')}
  ${precise?'<h4>从当前位置出发</h4><div class="ways">'+routes()+'</div>':''}
  ${prev&&(provider==='baidu'||precise&&prev.lng)?'<h4>从上一站 · '+esc(cleanPlace(prev.name))+'</h4><div class="ways">'+routes(prev)+'</div>':''}
+ ${platform?button('toggleMapWeb',useApp?'未打开高德 App？切换到网页版':'当前使用网页版，切换到高德 App',null,'bare'):''}
  <details><summary>手机扫码打开地图</summary><div id="qr"></div></details></div>`);
  modal.querySelectorAll('[data-act=provider]').forEach(b=>b.onclick=()=>navDialog(t,p,b.dataset.id));
+ if(platform)modal.querySelector('[data-act=toggleMapWeb]').onclick=()=>navDialog(t,p,provider,!webOnly);
  const target=$('qr');
  try{
   if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/vendor/qrcode.js';s.onload=ok;s.onerror=no;document.head.append(s)});
