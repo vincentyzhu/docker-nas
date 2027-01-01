@@ -1,4 +1,4 @@
-const CACHE='xinglvji-shell-v1.4.1';
+const CACHE='xinglvji-shell-v1.4.2';
 const publicFiles=['/','/favicon.ico','/favicon.svg','/journey.webp','/cities.jpg','/client.js','/app.webmanifest','/icon-192.png','/icon-512.png','/vendor/atlas.json','/vendor/qrcode.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(publicFiles)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('xinglvji-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

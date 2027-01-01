@@ -1,17 +1,17 @@
 const {fixture,login,secret}=require('./test-fixture.cjs');
 const {chromium,devices}=require('playwright');
 const assert=require('node:assert/strict');
-async function checkAmap(browser,origin,device,ios){
+async function checkMaps(browser,origin,device,ios){
  const p=await browser.newPage({...devices[device],defaultBrowserType:'chromium'});
  try{
   await p.goto(origin);
   await p.waitForSelector('#loginForm');
-  const show=index=>p.evaluate(i=>{
+  const show=(index,provider='amap')=>p.evaluate(([i,provider])=>{
    const t={city:'杭州',days:[['起点\n湖畔 A+B & C\n西湖','','']],points:{
     '0:0:0':{lng:'120.11',lat:'30.21'},'0:0:1':{lng:'120.15',lat:'30.23'}
    }};
-   return navDialog(t,stopList(t)[i],'amap');
-  },index);
+   return navDialog(t,stopList(t)[i],provider);
+  },[index,provider]);
   const links=p.locator('.maps a'),toggle=p.locator('[data-act=toggleMapWeb]');
   const url=async i=>new URL(await links.nth(i).getAttribute('href'));
   const scheme=ios?'iosamap:':'androidamap:';
@@ -47,9 +47,44 @@ async function checkAmap(browser,origin,device,ios){
   await toggle.click();
   assert.equal((await url(0)).protocol,scheme);
   await p.locator('[data-act=provider][data-id=baidu]').click();
-  assert.equal((await url(0)).host,'api.map.baidu.com');
-  assert.equal(await toggle.count(),0);
-  console.log('PASS Amap links and web fallback:',device);
+  const base=ios?'baidumap://map/':'bdapp://map/';
+  const marker=await url(0);
+  assert.equal(marker.href.split('?')[0],base+'marker');
+  assert.equal(marker.searchParams.get('location'),'30.23,120.15');
+  assert.equal(marker.searchParams.get('title'),'湖畔 A+B & C');
+  assert.equal(marker.searchParams.get('coord_type'),'gcj02');
+  assert.equal(marker.searchParams.get('src'),(ios?'ios':'andr')+'.xinglvji.travel');
+  assert.match(await toggle.innerText(),/百度地图/);
+  assert.equal(await links.count(),7);
+  for(let i=1;i<=6;i++){
+   const route=await url(i),params=route.searchParams;
+   assert.equal(route.href.split('?')[0],base+'direction');
+   assert.equal(params.get('mode'),['walking','transit','driving'][(i-1)%3]);
+   assert.equal(params.get('destination'),'name:湖畔 A+B & C|latlng:30.23,120.15');
+   assert.equal(params.get('origin'),i>3?'name:起点|latlng:30.21,120.11':'我的位置');
+   assert.equal(params.get('coord_type'),'gcj02');
+   assert.equal(params.has('output'),false);
+   assert.equal(await links.nth(i).getAttribute('target'),null);
+  }
+  await toggle.click();
+  const bdWeb=await url(6);
+  assert.equal(bdWeb.href.split('?')[0],'https://api.map.baidu.com/direction');
+  assert.equal(bdWeb.searchParams.get('output'),'html');
+  assert.equal(bdWeb.searchParams.get('mode'),'driving');
+  assert.equal(await links.first().getAttribute('target'),'_blank');
+  await toggle.click();
+  assert.equal((await url(0)).href,marker.href);
+  await show(2,'baidu');
+  const bdSearch=await url(0);
+  assert.equal(bdSearch.href.split('?')[0],base+'place/search');
+  assert.equal(bdSearch.searchParams.get('region'),'杭州');
+  assert.equal(bdSearch.searchParams.get('query'),'西湖');
+  assert.equal((await url(1)).searchParams.get('destination'),'杭州西湖');
+  await toggle.click();
+  assert.equal((await url(0)).href.split('?')[0],'https://api.map.baidu.com/place/search');
+  await p.locator('[data-act=provider][data-id=amap]').click();
+  assert.equal((await url(0)).protocol,scheme);
+  console.log('PASS Amap and Baidu links and web fallback:',device);
  }finally{await p.close()}
 }
 (async()=>{
@@ -58,8 +93,8 @@ async function checkAmap(browser,origin,device,ios){
  const browser=await chromium.launch({channel:'msedge',headless:true});
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
- await checkAmap(browser,origin,'iPhone 13',true);
- await checkAmap(browser,origin,'Pixel 5',false);
+ await checkMaps(browser,origin,'iPhone 13',true);
+ await checkMaps(browser,origin,'Pixel 5',false);
  p.setDefaultTimeout(5000);
  const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  p.on('dialog',d=>d.accept());

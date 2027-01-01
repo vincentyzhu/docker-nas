@@ -1,10 +1,10 @@
-# 行旅记 V1.4.1 · Docker Compose 部署
+# 行旅记 V1.4.2 · Docker Compose 部署
 
 适用于单台 Linux 主机、Docker Compose v2、宿主机 Nginx 和独立 HTTPS 域名。使用 Node.js 24 与 SQLite，应用只运行一个实例。浏览器直接打开高德、百度的地图链接，无需配置地图 Key。应用运行时不依赖外部 CDN。
 
 ## 1. 准备
 
-默认使用 `ghcr.io/vincentyzhu/travel-journal:1.4.1`。在仓库的 `apps/travel-journal/` 中操作，或只复制 `compose.yaml` 和 `env.example` 到目标目录。确认目标主机、域名、证书，在主机上用 `ss -lnt` 检查实际监听。选择已核准且空闲的端口，勿复用暂时关停服务的端口。
+默认使用 `ghcr.io/vincentyzhu/travel-journal:1.4.2`。在仓库的 `apps/travel-journal/` 中操作，或只复制 `compose.yaml` 和 `env.example` 到目标目录。确认目标主机、域名、证书，在主机上用 `ss -lnt` 检查实际监听。选择已核准且空闲的端口，勿复用暂时关停服务的端口。
 
 在项目目录或发布包解压目录执行以下命令。已有 .env 时先核对并保留原配置。
 
@@ -21,7 +21,7 @@ docker compose pull
 
 ### 可选的源码构建
 
-在完整源码目录执行以下命令。也可用 `python package-release.py` 生成不含个人数据的 `xinglvji-v1.4.1.zip`，解压后再构建。此方式需要获取 Node.js 基础镜像，可跳过上面的 `docker compose pull`。
+在完整源码目录执行以下命令。也可用 `python package-release.py` 生成不含个人数据的 `xinglvji-v1.4.2.zip`，解压后再构建。此方式需要获取 Node.js 基础镜像，可跳过上面的 `docker compose pull`。
 
 ```sh
 export COMPOSE_FILE=compose.yaml:compose.build.yaml
