@@ -1,0 +1,9 @@
+.git
+.env
+.tmp-test-deps
+__pycache__
+tests
+*.pyc
+.env.*
+!.env.example
+/local/

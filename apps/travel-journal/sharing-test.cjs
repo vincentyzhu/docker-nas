@@ -1,0 +1,88 @@
+const {fixture,login,secret}=require('./test-fixture.cjs');
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const {origin,temporary,password,stop}=await fixture();
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ try{
+ const a=await browser.newPage({viewport:{width:1280,height:880}});
+ const b=await browser.newPage({viewport:{width:390,height:844}});
+ const errors=[];
+ for(const p of [a,b]){
+  p.setDefaultTimeout(5000);
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('dialog',d=>d.accept());
+ }
+ const act=(p,name)=>p.locator('[data-act="'+name+'"]').first().click();
+ await login(a,origin,'admin',temporary,password);
+ await act(a,'account');await act(a,'users');
+ await a.fill('#newUser input','旅行伙伴');await a.click('#newUser button');
+ const temp=await a.locator('.tempPass code').innerText();
+ await act(a,'users');await a.waitForSelector('.userRow');
+ await a.screenshot({path:'accounts-preview.png'});
+ await act(a,'close');
+ const first=secret();await login(b,origin,'旅行伙伴',temp,first);
+ assert.equal(await b.locator('.card').count(),0);
+ await act(b,'account');assert.equal(await b.locator('[data-act=users]').count(),0);await act(b,'close');
+ await act(a,'more');await act(a,'share');await a.fill('#shareForm input','旅行伙伴');
+ await a.screenshot({path:'share-preview.png'});
+ await a.click('#shareForm button');await a.waitForSelector('#modal',{state:'hidden'});
+ await b.reload();await b.waitForSelector('#cards');
+ await b.click('nav button:nth-child(3)');assert.equal(await b.locator('.card').count(),0);
+ await b.click('nav button:nth-child(2)');await b.waitForSelector('.card .upcoming');
+ assert.equal(await b.locator('.card').count(),1);
+ await act(b,'detail');assert.equal(await b.locator('.day').count(),8);
+ await act(b,'edit');await b.fill('#city','杭州');await b.fill('#note','本人的行程');await act(b,'save');
+ await b.waitForSelector('#modal',{state:'hidden'});
+ await b.reload();await b.waitForSelector('.open:text("杭州")');
+ await a.reload();await a.waitForSelector('.open:text("广州")');assert.equal(await a.locator('.card').count(),3);
+ await act(b,'more');await act(b,'delete');await b.waitForSelector('.empty');
+ await a.reload();await a.waitForSelector('.open:text("广州")');
+ await act(b,'account');await act(b,'password');
+ const next=secret();
+ for(const [name,value] of Object.entries({current:first,password:next,again:next}))await b.fill('#changeForm [name='+name+']',value);
+ await b.click('#changeForm [type=submit]');await b.waitForSelector('#modal',{state:'hidden'});
+ await b.waitForFunction(()=>document.getElementById('toast').textContent==='密码已修改');
+ await act(b,'account');await act(b,'logout');await b.waitForSelector('#loginForm');
+ await login(b,origin,'旅行伙伴',next);
+ await b.waitForSelector('.empty');assert.deepEqual(errors,[]);
+ await act(b,'new');await b.fill('#city','苏州');await act(b,'save');
+ await b.waitForSelector('.detail');await act(b,'edit');await b.fill('#note','正在编辑');
+ await act(a,'more');await act(a,'share');await a.fill('#shareForm input','旅行伙伴');
+ await a.click('#shareForm button');await a.waitForSelector('#modal',{state:'hidden'});
+ await act(b,'save');await b.waitForSelector('.note:text("正在编辑")');
+ await b.reload();await b.waitForSelector('.open:text("苏州")');await b.waitForSelector('.open:text("广州")');
+ assert.equal(await b.locator('.card .upcoming').count(),2);
+ assert.deepEqual(errors,[]);console.log('PASS: delivery during editing preserved both plans');
+ await act(a,'account');await act(a,'users');
+ const manage=async action=>{
+  await a.click('[data-manage="'+action+'"]');
+  await a.waitForSelector('#manageForm');
+ };
+ const submit=()=>a.click('#manageForm [type=submit]');
+ await manage('disable');await submit();
+ await a.waitForSelector('[data-manage="enable"]');
+ await b.reload();await b.waitForSelector('#loginForm');
+ await a.setViewportSize({width:390,height:844});
+ await a.screenshot({path:'accounts-mobile.png'});
+ await manage('enable');await submit();
+ await a.waitForSelector('[data-manage="disable"]');
+ await login(b,origin,'旅行伙伴',next);
+ assert.equal(await b.locator('.card').count(),2);
+ await manage('reset');await a.fill('#manageForm input[name=current]',password);await submit();
+ const replacement=await a.locator('.tempPass code').innerText();
+ await act(a,'users');
+ await login(b,origin,'旅行伙伴',replacement,secret());
+ assert.equal(await b.locator('.card').count(),2);
+ await act(a,'close');await act(a,'account');await act(a,'users');
+ await manage('delete');await a.fill('#manageForm input[name=confirmName]','错误账号');
+ await a.fill('#manageForm input[name=current]',password);await submit();
+ await a.waitForSelector('#manageForm .authError:not(:empty)');
+ await a.fill('#manageForm input[name=confirmName]','旅行伙伴');await submit();
+ await a.waitForSelector('.userRow');assert.equal(await a.locator('.userRow').count(),1);
+ await b.reload();await b.waitForSelector('#loginForm');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: desktop and mobile management, revoke login, reset and force password change, delete confirmation');
+ console.log('PASS: two browser profiles, admin UI, new user, copy to planning only, edit, delete, password change, log out and log in');
+ }finally{await browser.close();await stop()}
+})()

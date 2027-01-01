@@ -1,0 +1,36 @@
+# 行旅记：先将 env.example 复制为 .env，填写 HTTPS 来源和主机端口。
+# 容器监听 18743，主机只绑定回环地址，供同机反向代理使用。
+name: xinglvji
+services:
+  journal:
+    # 本地构建，启动前在 .env 填写域名和已核准的主机端口
+    build: .
+    image: xinglvji:1.4
+    restart: unless-stopped
+    init: true
+    # 仅供同机反向代理访问，不对外暴露应用端口
+    ports:
+      - "127.0.0.1:${WEB_PORT:?请配置已核准的主机端口}:18743"
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:?请配置完整的 HTTPS 来源}"
+      TZ: Asia/Shanghai
+      BACKUP_DIR: /app/backups
+      BACKUP_DAYS: "${BACKUP_DAYS:-14}"
+    # 数据与每日快照分卷保存，删除容器后仍保留
+    volumes:
+      - journal-data:/app/data
+      - journal-backups:/app/backups
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('node:http').get({host:'127.0.0.1',port:18743,path:'/api/session',headers:{Host:new URL(process.env.PUBLIC_ORIGIN).host}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  journal-data:
+  journal-backups:

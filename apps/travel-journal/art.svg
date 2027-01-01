@@ -1,0 +1,71 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="bjroof">
+ <path fill="var(--gold)" d="M4 22Q20 24 29 10H71Q80 24 96 22L87 29H13Z"/>
+ <path fill="none" d="M9 24Q22 25 30 15H70Q78 25 91 24M28 10L25 7M72 10L75 7M33 16L27 24M42 16L40 24M50 16V24M58 16L60 24M67 16L73 24"/>
+ <path d="M15 29H85V34H15Z" fill="var(--jade)"/>
+</g>
+<g id="bjtree">
+ <path d="M0 0C-10 0-10-10-6-13Q-5-25 1-24T7-13C12-8 9 1 0 0" fill="var(--leaf)"/>
+ <path d="M0-13V5M0-6L4-10" fill="none"/>
+</g>
+<g id="bj-a">
+ <circle cx="74" cy="20" r="13" fill="var(--sun)" stroke="none"/>
+ <path d="M9 51H91V68H9Z" fill="var(--red)"/>
+ <path d="M18 49V39H82V49Z" fill="var(--red)"/>
+ <use href="#bjroof" transform="translate(8 16) scale(.84 .77)"/>
+ <path d="M9 51L16 46H84L91 51Z" fill="var(--ivory)"/>
+ <path d="M18 69V63a3 3 0 0 1 6 0V69M32 69V62a3.5 3.5 0 0 1 7 0V69M46 69V61a4 4 0 0 1 8 0V69M61 69V62a3.5 3.5 0 0 1 7 0V69M76 69V63a3 3 0 0 1 6 0V69" fill="var(--ink)"/>
+ <path d="M6 69H94M27 42V46M36 42V46M46 42V46M54 42V46M64 42V46M73 42V46M12 46V6"/>
+ <path d="M12 7C23 2 26 13 39 7L35 20C25 25 23 14 12 19Z" fill="var(--red)"/>
+ <path d="M17 10L19 14M19 10L17 14" stroke="var(--sun)"/>
+</g>
+<g id="bj-b">
+ <path d="M12 65L19 14M87 65L81 6M92 45L95 18M10 48L16 49M12 30L19 31M79 21L85 20M82 37L88 36" fill="none" stroke="var(--jade)" stroke-width="3"/>
+ <path d="M18 23Q4 22 4 10Q18 14 18 23Q25 6 35 8Q31 20 18 23M83 18Q71 19 66 6Q81 6 83 18Q86 6 99 7Q96 17 83 18M84 35Q66 27 65 17Q77 15 84 35" fill="var(--leaf)"/>
+ <g fill="var(--ink)"><circle cx="29" cy="24" r="10"/><circle cx="69" cy="24" r="10"/><ellipse cx="49" cy="58" rx="30" ry="14"/></g>
+ <path fill="var(--ivory)" d="M20 44Q21 16 49 16T78 44Q80 64 49 64T20 44"/>
+ <g fill="var(--ink)"><ellipse cx="36" cy="40" rx="7" ry="10" transform="rotate(32 36 40)"/><ellipse cx="62" cy="40" rx="7" ry="10" transform="rotate(-32 62 40)"/><path d="M45 48Q49 45 53 48Q49 54 45 48"/></g>
+ <path d="M44 53Q49 57 54 53" fill="none"/>
+ <g stroke="none" fill="var(--ivory)"><circle cx="38" cy="38" r="2.2"/><circle cx="60" cy="38" r="2.2"/></g>
+ <path d="M52 55L85 69" stroke="var(--jade)" stroke-width="4"/><path d="M67 61Q80 41 89 48Q82 59 67 61" fill="var(--leaf)"/>
+</g>
+<g id="bj-c">
+ <use href="#bjtree" x="11" y="63"/><use href="#bjtree" x="90" y="63"/>
+ <path d="M21 68V34H79V68M38 68V34H62V68Z" fill="var(--red)"/>
+ <path d="M18 29H82L92 43H8Z" fill="var(--jade)"/>
+ <path d="M26 68V48Q26 44 36 46V68M43 68V45H57V68M64 68V46Q74 44 74 48V68" fill="var(--ivory)"/>
+ <use href="#bjroof" transform="translate(10 0) scale(.8 .94)"/>
+ <rect x="40" y="29" width="20" height="9" rx="1" fill="var(--ink)"/><path d="M44 33H56" stroke="var(--gold)"/>
+ <path d="M5 69H95M33 75L47 58M67 75L53 58" fill="none"/>
+</g>
+<g id="bj-d">
+ <path d="M7 69V32L35 41V69M93 69V32L65 41V69" fill="var(--gold)"/>
+ <path d="M2 33L11 14L39 30L41 45ZM98 33L89 14L61 30L59 45Z" fill="var(--jade)"/>
+ <path d="M12 69V41L24 44V69M88 69V41L76 44V69" fill="var(--red)"/>
+ <path d="M15 69V45L21 47V69M85 69V45L79 47V69" fill="var(--ink)"/>
+ <path d="M5 69H95M27 75L49 60M73 75L51 60M22 20Q50 36 78 20M36 28V36M64 28V36M50 28V39" fill="none"/>
+ <g fill="var(--red)"><ellipse cx="36" cy="39" rx="5" ry="6"/><ellipse cx="64" cy="39" rx="5" ry="6"/><ellipse cx="50" cy="41" rx="5" ry="6"/></g>
+ <path d="M36 45V49M64 45V49M50 47V51"/>
+</g>
+<g id="bj-e">
+ <ellipse cx="50" cy="64" rx="43" ry="7" fill="var(--gold)"/>
+ <path d="M14 42Q16 63 35 66H65Q84 63 86 42" fill="var(--ivory)"/>
+ <ellipse cx="50" cy="42" rx="36" ry="12" fill="var(--ivory)"/>
+ <path d="M22 42V29Q24 15 50 16T78 29V42Q55 57 22 42" fill="var(--ivory)"/>
+ <ellipse cx="50" cy="28" rx="28" ry="9" fill="var(--sun)"/>
+ <path d="M45 24Q29 23 33 17T49 21M54 22Q69 5 70 15T54 22" fill="var(--leaf)"/>
+ <g fill="var(--red)"><ellipse cx="47" cy="23" rx="6" ry="5"/><circle cx="55" cy="19" r="5"/></g>
+ <path d="M25 56Q50 68 75 56" stroke="var(--jade)" stroke-width="3" fill="none"/>
+</g>
+<g id="bj-f">
+ <path d="M10 39Q15 61 39 66L41 70H59L61 66Q85 61 90 39" fill="var(--ivory)"/>
+ <ellipse cx="50" cy="39" rx="40" ry="11" fill="var(--gold)"/>
+ <path d="M19 39Q30 22 39 40Q45 26 56 42Q69 25 81 39M25 42Q31 34 35 43M61 43Q70 33 74 42" fill="none"/>
+ <path d="M47 40Q42 29 48 18M53 40Q48 28 55 17M59 40Q55 24 61 16" stroke="var(--gold)" stroke-width="4" fill="none"/>
+ <path d="M40 17L89 4M40 21L94 13" stroke-width="3"/>
+ <path d="M22 53Q50 67 78 53" stroke="var(--jade)" stroke-width="4" fill="none"/>
+ <path d="M23 21Q16 16 24 8M32 25Q26 19 32 13" fill="none" stroke="var(--jade)"/>
+</g>
+</defs>
+</svg>

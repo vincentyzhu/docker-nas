@@ -23,7 +23,7 @@
 | `tools/` | 通用工具与文件分享 |
 | `security/` | 安全与远程 |
 
-通用通知镜像的当前源码版本为 `0.3.1`，构建和配置方法见 [NAS Notifier 使用说明](infra/nas-notifier/README.md)。Canventory、Homebox 和 Frigate 共用镜像，各自挂载独立的通知配置文件。Homebox 和 Frigate 的部署模板提供 `notify/config.yml`。使用企业微信自建应用时，将 `notifier.channel` 设为 `wecom_relay`，填写 `wecom_relay.url`，并通过容器环境变量 `WECOM_RELAY_TOKEN` 提供对应中继通道的密钥。
+通用通知镜像的当前源码版本为 `0.3.1`，构建和配置方法见 [NAS Notifier 使用说明](infra/nas-notifier/README.md)。Canventory、Homebox 和 Frigate 共用镜像，各自挂载独立的通知配置文件。Homebox 和 Frigate 的部署模板提供 `notify/config.yml`。使用[企业微信自建应用中继](infra/wecom-relay/README.md)时，将 `notifier.channel` 设为 `wecom_relay`，填写 `wecom_relay.url`，并通过容器环境变量 `WECOM_RELAY_TOKEN` 提供对应中继通道的密钥。
 
 ## 服务索引
 
@@ -38,6 +38,7 @@
 | 应用 | [Mirobody](apps/mirobody/README.md) | 健康数据管理与分析 | 18060 |
 | 应用 | [OpenReader](apps/openreader/README.md) | TXT 与电子书网页阅读 | 8080 |
 | 应用 | SiYuan | 知识库与笔记 | 6806 |
+| 应用 | [行旅记 Travel Journal](apps/travel-journal/README.md) | 行程规划、足迹地图与账号分享 | 主机端口自定，容器 18743 |
 | 应用 | [Yuvomi](apps/yuvomi/README.md) | 家庭日程、任务与协作 | 3000 |
 | 文件 | BentoPDF | 浏览器端 PDF 工具 | 8080 |
 | 文件 | Image Watermark Tool | 图片水印处理 | 3000 |
@@ -51,6 +52,7 @@
 | 基础设施 | Nginx | HTTP/HTTPS 统一入口 | 80、443 |
 | 基础设施 | RustDesk Server | 远程桌面 ID 与中继 | 21115–21117 |
 | 基础设施 | Sun Panel | NAS 导航面板 | 3002 |
+| 基础设施 | [WeCom Relay](infra/wecom-relay/README.md) | 企业微信自建应用通知中继 | 9080（仅本机） |
 | 基础设施 | WUD | 容器镜像更新检测 | 3000 |
 | 媒体 | Frigate | AI 视频监控、MQTT 与通知 | 8971、5000、8554、8555、1883 |
 | 媒体 | Music Tag Web | 音乐标签整理 | 8002 |

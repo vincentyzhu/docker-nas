@@ -1,0 +1,31 @@
+# 企业微信自建应用中继：先将 .env.example 复制为 .env，填写应用和通道凭据。
+# 仅开放本机 9080 端口，公网回调通过 HTTPS 反向代理接入。
+name: wecom-relay
+
+services:
+  wecom-relay:
+    build:
+      context: .
+    container_name: wecom-relay
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:9080:9080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    mem_limit: 192m
+    cpus: 0.50
+    pids_limit: 96
+    stop_grace_period: 15s

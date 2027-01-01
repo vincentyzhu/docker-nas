@@ -1,0 +1,80 @@
+body.locked>header,body.locked>main,body.locked>footer,body:not(.locked)>#access{display:none}
+#access{min-height:100dvh;display:grid;place-items:center;padding:32px 20px;background:radial-gradient(ellipse at 20% 80%,#e7efe5,transparent 60%),#faf8f0}
+.authShell{display:grid;grid-template-columns:1.06fr 1fr;width:min(935px,100%);overflow:hidden;border:1px solid var(--border);border-radius:26px;background:white;box-shadow:0 14px 55px #24462c0d}
+.authArt{background:linear-gradient(#fff6e6 1%,#fff6e699 16%,transparent 36%),var(--hero) right bottom/auto 100% no-repeat;min-height:495px;position:relative}
+.authArt .brand{display:flex;align-items:center;position:absolute;left:7%;top:6%;font-size:26px}
+.authPane{padding:48px clamp(32px,5vw,56px);align-self:center}
+.authPane h1{font-size:29px;margin-bottom:6px}
+.authPane p,.pwPanel p,.usersBody p,.authHint{font-size:14px;color:var(--muted);margin-bottom:28px}
+.authPane p{overflow-wrap:anywhere}
+.authField{display:block;margin:0 0 17px;font-size:14px;font-weight:600}
+.authInput,.authHint,.accountName,.userRow,.tempPass,#newUser>div:first-child{display:flex;align-items:center;gap:10px}
+.authInput,#newUser input{border:1px solid #d9e1da;border-radius:10px;margin-top:7px;background:white;padding:0 13px;height:46px;color:#72897e}
+.authInput:focus-within{border-color:var(--green);box-shadow:0 0 0 3px #19645014}
+.authInput input,#newUser input{font-weight:400;font-size:15px;width:100%;color:var(--ink)}
+.authInput input{outline:0;height:100%;padding:0}
+.reveal{color:var(--green);font-size:13px;font-weight:500;min-height:40px}
+.authPane .primary,.pwPanel .primary{width:100%;height:46px;font-size:15px;margin-top:6px}
+.authPane .primary svg{width:17px}
+.authPane .bare{display:flex;margin:22px auto 0}
+.authHint{font-size:13px;margin:23px 0 0;justify-content:center;gap:6px}
+.authError:not(:empty){color:#ad4330;font-size:13px;margin-bottom:10px}
+button:disabled{opacity:.65;cursor:wait}
+.tools .avatar{gap:8px;border-radius:10px;box-shadow:none;font-weight:600;font-size:14px}
+.tools .avatar svg{border-radius:50%}
+#who{max-width:78px;overflow:hidden;text-overflow:ellipsis}
+.accountName,.userRow{padding:11px 12px}
+.accountName{border-bottom:1px solid var(--border);margin-bottom:8px;padding-bottom:17px}
+.accountName b,.userRow b{overflow-wrap:anywhere}
+.accountName small,.userRow small{color:var(--green);font-size:12px;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--mint)}
+.accountName small,.userRow span{margin-left:auto}
+.userRow{padding:13px 0;border-top:1px solid var(--border);font-size:14px;min-height:62px}
+.userRow .userState{display:flex;align-items:center;gap:6px;color:var(--green);font-size:13px;white-space:nowrap}
+.userState:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.userRow .off{color:#9a4140}
+.userRow .pending{color:#946124}
+.userActions,.manageButtons,.manageTarget{display:flex;align-items:center}
+.userActions{margin-left:10px;gap:2px}
+.userActions button{font-size:13px;font-weight:500;height:34px;padding:0 10px;border-radius:8px}
+.userActions button:not(.danger){color:var(--green)}
+.userActions button:hover{background:var(--mint)}
+.userActions .danger:hover{color:#9e3c31;background:#fff0ec}
+.manageTarget{gap:9px;overflow-wrap:anywhere}
+.manageButtons{justify-content:flex-end;gap:10px;margin-top:22px}
+.manageButtons .removeAccount{background:#ae4637}
+.manageButtons .removeAccount:hover{background:#963729}
+#manageForm label{overflow-wrap:anywhere}
+.pwPanel,.usersBody{padding:22px 24px}
+.pwPanel p,.usersBody p{font-size:13px;margin:14px 0 0}
+.usersBody p{margin:12px 0 24px}
+.usersBody h3{font-size:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.usersModal{width:min(630px,95vw)}
+.tempPass{padding:13px;background:var(--mint);border-radius:10px;justify-content:space-between;color:var(--green);overflow-wrap:anywhere}
+.tempPass code{user-select:all;font-size:15px}
+.sharedTrip{display:grid;gap:4px;background:var(--mint);padding:14px 16px;border-radius:12px;margin-bottom:20px;overflow-wrap:anywhere}
+.sharedTrip b{font-size:18px}
+.sharedTrip span{font-size:13px;color:var(--green)}
+#shareForm .primary{width:100%}
+#newUser input{height:42px;margin:0}
+#newUser .authError{margin:9px 0}
+#newUser .primary{flex-shrink:0;padding:0 14px}
+@media(max-width:1040px){#who{display:none}}
+@media(max-width:570px){
+.userRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
+.userActions{grid-column:1/-1;margin:4px 0 0;justify-content:space-between;gap:7px}
+.userActions button{flex:1;height:40px;background:#f4f7f3}
+.userActions .danger{background:#fff3ee}
+}
+@media(max-width:740px){
+#access{padding:18px 14px}
+.authShell{grid-template-columns:1fr;max-width:430px;border-radius:20px}
+.authArt{min-height:150px;background:linear-gradient(110deg,#fff6e6 5%,#fff6e6ea 28%,transparent 61%),var(--hero) right bottom/auto 100% no-repeat}
+.authArt .brand{font-size:22px;top:16%;left:6%}
+.authPane{padding:28px 24px}
+.authPane h1{font-size:24px}
+.authPane p{margin-bottom:20px}
+.authField{margin-bottom:14px}
+.authInput input,#newUser input{font-size:16px}
+.pwPanel,.usersBody{padding:18px 16px}
+.userRow{gap:6px}
+}

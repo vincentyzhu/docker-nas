@@ -1,0 +1,8 @@
+.env
+.tmp-test-deps/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env.*
+!.env.example
+/local/
