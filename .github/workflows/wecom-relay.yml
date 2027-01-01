@@ -1,0 +1,51 @@
+name: 构建 wecom-relay 镜像
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["wecom-relay-v*.*.*"]
+    paths:
+      - "infra/wecom-relay/**"
+      - ".github/workflows/wecom-relay.yml"
+      - ".github/workflows/publish-image.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/wecom-relay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: infra/wecom-relay/requirements.txt
+      - name: 安装依赖并运行中继测试
+        run: |
+          set -euo pipefail
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+          cp .env.example .env
+      - name: 验证 Compose 部署与本地构建
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$(docker compose config --images)" == "ghcr.io/vincentyzhu/wecom-relay:$version" ]]
+          [[ "$(docker compose -f docker-compose.yml -f compose.build.yaml config --images)" == "wecom-relay:local" ]]
+
+  publish:
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-image.yml
+    with:
+      context: infra/wecom-relay

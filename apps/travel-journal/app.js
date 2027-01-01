@@ -51,7 +51,7 @@ const hero=()=>`<section class="hero"><div><h1>我的旅行足迹<svg class="fli
 <path d="m69 14 36-11-15 32-6-13L100 7 80 19Z" fill="#e68140" stroke="#e68140" stroke-width="1.6" stroke-linejoin="round"/><path d="m80 19 1 8 4-5 15-15Z" fill="#f2b17b"/></svg></h1>
 ${stats(finished())}${add()}</div></section>`;
 function footer(){
- $('foot').innerHTML=stale?'<span class="danger">数据已更新，请刷新</span>':'<span>'+ico('Database',14)+'行程已保存至当前账号 · V1.4</span>';
+ $('foot').innerHTML=stale?'<span class="danger">数据已更新，请刷新</span>':'<span>'+ico('Database',14)+'行程已保存至当前账号 · V1.4.0</span>';
  $('foot').innerHTML+=button('backup','导出备份','Download','bare');
 }
 function render(){

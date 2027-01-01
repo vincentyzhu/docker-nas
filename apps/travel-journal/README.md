@@ -1,4 +1,4 @@
-# 行旅记 V1.4 · 手机与桌面版
+# 行旅记 V1.4.0 · 手机与桌面版
 
 Docker Compose 部署请参阅 [部署与恢复](DEPLOY.md)。首次部署先复制 `env.example` 为 `.env`，填写 `PUBLIC_ORIGIN` 和 `WEB_PORT`。
 
@@ -55,3 +55,9 @@ Docker Compose 部署请参阅 [部署与恢复](DEPLOY.md)。首次部署先复
 本地资源包括 Lucide 图标、china-map-data 1.0.4 简化的区域示意数据和 qrcode-generator 2.0.4。许可见 lucide-LICENSE.txt、vendor/china-map-LICENSE 和 vendor/qrcode.js 文件头。
 
 标签页图标使用 favicon.svg 和兼容的多尺寸 favicon.ico。修改矢量图后可在安装 Playwright 和 Edge 的开发环境运行 node build-favicon.cjs 重新生成 ICO。
+
+## 镜像与版本
+
+当前版本为 `1.4.0`，镜像为 [ghcr.io/vincentyzhu/travel-journal:1.4.0](https://github.com/users/vincentyzhu/packages/container/package/travel-journal)，支持 `linux/amd64` 和 `linux/arm64`。
+
+更新 `VERSION`、Compose 和文档中的版本号后，推送组件标签 `travel-journal-v1.4.0`。测试通过后自动发布 `1.4.0`、`1.4`、`latest` 和 `sha-<短提交号>`。普通主分支构建只更新提交标签。

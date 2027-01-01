@@ -1,0 +1,52 @@
+name: 构建 travel-journal 镜像
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["travel-journal-v*.*.*"]
+    paths:
+      - "apps/travel-journal/**"
+      - ".github/workflows/travel-journal.yml"
+      - ".github/workflows/publish-image.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/travel-journal
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: 测试账号、发布包、备份及恢复
+        run: |
+          set -euo pipefail
+          grep -F "V$(cat VERSION)<" app.js
+          node account-test.cjs
+          python3 package-release.py
+          node release-test.cjs .source/release-*
+          cp env.example .env
+          echo "WEB_PORT=18743" >> "$GITHUB_ENV"
+      - name: 验证 Compose 部署与本地构建
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$(docker compose config --images)" == "ghcr.io/vincentyzhu/travel-journal:$version" ]]
+          [[ "$(docker compose -f compose.yaml -f compose.build.yaml config --images)" == "travel-journal:local" ]]
+
+  publish:
+    needs: test
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-image.yml
+    with:
+      context: apps/travel-journal

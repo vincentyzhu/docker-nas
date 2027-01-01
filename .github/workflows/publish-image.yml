@@ -1,0 +1,82 @@
+name: 发布多架构容器镜像
+
+on:
+  workflow_call:
+    inputs:
+      context:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 校验组件名称和版本
+        id: image
+        working-directory: ${{ inputs.context }}
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          name=$(basename "$PWD")
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "$name-v$version" ]] || {
+              echo "::error::发布标签必须为 $name-v$version"
+              exit 1
+            }
+          fi
+          echo "image=ghcr.io/${OWNER,,}/$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 正式标签发布固定版本、次版本和 latest，其他构建仅发布提交标签
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.image.outputs.image }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}},value=${{ steps.image.outputs.version }},enable=${{ github.ref_type == 'tag' }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ steps.image.outputs.version }},enable=${{ github.ref_type == 'tag' }}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+            type=sha
+
+      - name: 构建并推送
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ inputs.context }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: 从 GHCR 核对镜像架构
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+          VERSION: ${{ steps.image.outputs.version }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            ref="$IMAGE:$VERSION"
+          else
+            ref="$IMAGE:sha-${GITHUB_SHA:0:7}"
+          fi
+          docker buildx imagetools inspect "$ref" --raw | jq -e '
+            [.manifests[].platform | .os + "/" + .architecture] |
+            contains(["linux/amd64", "linux/arm64"])'

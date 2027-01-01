@@ -25,6 +25,13 @@
 
 通用通知镜像的当前源码版本为 `0.3.1`，构建和配置方法见 [NAS Notifier 使用说明](infra/nas-notifier/README.md)。Canventory、Homebox 和 Frigate 共用镜像，各自挂载独立的通知配置文件。Homebox 和 Frigate 的部署模板提供 `notify/config.yml`。使用[企业微信自建应用中继](infra/wecom-relay/README.md)时，将 `notifier.channel` 设为 `wecom_relay`，填写 `wecom_relay.url`，并通过容器环境变量 `WECOM_RELAY_TOKEN` 提供对应中继通道的密钥。
 
+行旅记和企业微信中继也提供 AMD64、ARM64 双架构镜像。Compose 默认固定版本，部署前按各项目说明配置 `.env`。
+
+| 项目 | GitHub 容器镜像 | 发布标签 |
+|---|---|---|
+| [行旅记](apps/travel-journal/DEPLOY.md) | `ghcr.io/vincentyzhu/travel-journal:1.4.0` | `travel-journal-v1.4.0` |
+| [企业微信中继](infra/wecom-relay/README.md) | `ghcr.io/vincentyzhu/wecom-relay:1.0.0` | `wecom-relay-v1.0.0` |
+
 ## 服务索引
 
 端口均为公开模板中的默认映射；复制到 NAS 后可以按实际规划修改宿主机端口。多端口或 host 网络服务应以各自 Compose 头部说明为准。

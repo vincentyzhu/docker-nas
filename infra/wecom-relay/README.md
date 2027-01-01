@@ -40,15 +40,23 @@ openssl rand -hex 32
 
 ## 启动
 
+默认使用 `ghcr.io/vincentyzhu/wecom-relay:1.0.0`。服务器只需 `docker-compose.yml` 和配置好的 `.env`。
+
 ```bash
 docker compose config --quiet
-docker compose build
+docker compose pull
 docker compose up -d
 docker compose ps
 curl http://127.0.0.1:9080/healthz
 ```
 
 Compose 默认将中继映射到服务器回环地址 `127.0.0.1:9080`。公网入口使用 Nginx 的 443 端口。
+
+需要从源码构建时，在完整项目目录中执行以下命令，本地镜像使用 `wecom-relay:local`。
+
+```bash
+docker compose -f docker-compose.yml -f compose.build.yaml up -d --build
+```
 
 ## Nginx
 
@@ -118,3 +126,9 @@ curl --fail-with-body https://wecom-relay.example.com/notify/friend \
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+## 镜像与版本
+
+当前版本为 `1.0.0`，镜像为 [ghcr.io/vincentyzhu/wecom-relay:1.0.0](https://github.com/users/vincentyzhu/packages/container/package/wecom-relay)，支持 `linux/amd64` 和 `linux/arm64`。
+
+更新 `VERSION`、Compose 和文档中的版本号后，推送组件标签 `wecom-relay-v1.0.0`。测试通过后自动发布 `1.0.0`、`1.0`、`latest` 和 `sha-<短提交号>`。普通主分支构建只更新提交标签。

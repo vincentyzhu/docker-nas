@@ -1,0 +1,6 @@
+# 仅在从源码构建时与主 Compose 文件一起使用，避免覆盖正式镜像标签。
+services:
+  wecom-relay:
+    image: wecom-relay:local
+    build: .
+    pull_policy: build

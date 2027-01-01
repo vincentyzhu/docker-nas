@@ -1,10 +1,10 @@
-# 行旅记 V1.4 · Docker Compose 部署
+# 行旅记 V1.4.0 · Docker Compose 部署
 
 适用于单台 Linux 主机、Docker Compose v2、宿主机 Nginx 和独立 HTTPS 域名。使用 Node.js 24 与 SQLite，应用只运行一个实例。浏览器直接打开高德、百度的地图链接，无需配置地图 Key。应用运行时不依赖外部 CDN。
 
 ## 1. 准备
 
-可直接在仓库的 `apps/travel-journal/` 目录部署。单独部署时，运行 `python package-release.py`，只传输生成的 `xinglvji-v1.4.zip`。包里没有数据库、用户原始文档、初始密码或预览图。主机需能获取 node:24-bookworm-slim 镜像。确认目标主机、域名、证书，在主机上用 `ss -lnt` 检查实际监听。选择已核准且空闲的端口，勿复用暂时关停服务的端口。
+默认使用 `ghcr.io/vincentyzhu/travel-journal:1.4.0`。在仓库的 `apps/travel-journal/` 中操作，或只复制 `compose.yaml` 和 `env.example` 到目标目录。确认目标主机、域名、证书，在主机上用 `ss -lnt` 检查实际监听。选择已核准且空闲的端口，勿复用暂时关停服务的端口。
 
 在项目目录或发布包解压目录执行以下命令。已有 .env 时先核对并保留原配置。
 
@@ -12,12 +12,23 @@
 cp -n env.example .env
 vim .env
 docker compose config --quiet
-docker compose build
+docker compose pull
 ```
 
 - PUBLIC_ORIGIN 填完整外部来源，如 `https://travel.example.com`，不带尾斜杠、路径或默认 443 端口。
 - WEB_PORT 填核准的主机端口。容器内固定用 18743，宿主机只绑定回环地址。
 - 数据卷和备份卷由 Compose 创建。在首次启动前检查同机是否已有名为 xinglvji 的项目或同名卷。按北京时间划分备份日期，提醒时间按手机本地时区处理。
+
+### 可选的源码构建
+
+在完整源码目录执行以下命令。也可用 `python package-release.py` 生成不含个人数据的 `xinglvji-v1.4.0.zip`，解压后再构建。此方式需要获取 Node.js 基础镜像，可跳过上面的 `docker compose pull`。
+
+```sh
+export COMPOSE_FILE=compose.yaml:compose.build.yaml
+docker compose build journal
+```
+
+在同一 Linux 终端继续执行下文的 Compose 命令。新终端需要重新设置 `COMPOSE_FILE`，切回正式镜像时执行 `unset COMPOSE_FILE`。
 
 ## 2. 选择初始数据
 
@@ -68,5 +79,5 @@ location / {
 
 - 主库在 /app/data/journal.sqlite，独立备份卷在 /app/backups。管理员完成首次改密后，每日自动快照一次，启动时检查并每 30 分钟补查。默认保留 14 天，最短 7 天，最长 30 天。手动备份间隔至少一分钟。快照会清除会话并校验完整性。
 - 可用 `docker compose cp journal:/app/backups/. /private/path/backups/` 拉取到受限目录，定期另做加密异机备份。同机不同卷仍会受同一主机故障影响。
-- 恢复时停止旧实例，保留旧镜像和数据卷，使用新的 Compose 项目名和空卷。依次用 `docker compose -p xinglvji-recovery build`、`docker compose -p xinglvji-recovery run --rm -T --no-deps journal node restore.cjs < /private/path/snapshot.sqlite` 和 `docker compose -p xinglvji-recovery up -d` 验证。失败时停止恢复实例，再启动旧实例。不要同时向两套服务写入，不要执行 `down -v`。
-- 升级前备份。保留 .env 和卷，用新包重新构建并运行 `docker compose up -d --build`。静态图片缓存最长一天。服务没有内置远程备份或跨主机同步。
+- 恢复时停止旧实例，保留旧镜像和数据卷，使用新的 Compose 项目名和空卷。依次用 `docker compose -p xinglvji-recovery pull`、`docker compose -p xinglvji-recovery run --rm -T --no-deps journal node restore.cjs < /private/path/snapshot.sqlite` 和 `docker compose -p xinglvji-recovery up -d` 验证。失败时停止恢复实例，再启动旧实例。不要同时向两套服务写入，不要执行 `down -v`。
+- 升级前备份。保留 .env 和卷，更新 Compose 中的固定版本，执行 `docker compose pull` 和 `docker compose up -d`。静态图片缓存最长一天。服务没有内置远程备份或跨主机同步。

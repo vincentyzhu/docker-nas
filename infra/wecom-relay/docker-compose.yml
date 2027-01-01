@@ -4,8 +4,8 @@ name: wecom-relay
 
 services:
   wecom-relay:
-    build:
-      context: .
+    # 固定正式版本，实际凭据只从本机 .env 读取。
+    image: ghcr.io/vincentyzhu/wecom-relay:1.0.0
     container_name: wecom-relay
     restart: unless-stopped
     init: true
